@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "Course": {
+      "title": "Course",
+      "description": "An official Copperr Technology training programme documented in the portfolio.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-safe identifier for the course"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Programming",
+            "AI & Machine Learning",
+            "Data & Analytics",
+            "Full Stack Development",
+            "Cloud & DevOps",
+            "Other Technology Programmes"
+          ]
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400
+        },
+        "topics": {
+          "type": "array",
+          "description": "Core syllabus topics covered (bounded to 20 items)"
+        },
+        "outcomes": {
+          "type": "array",
+          "description": "Practical learning outcomes (bounded to 12 items)"
+        },
+        "practicalActivities": {
+          "type": "array",
+          "description": "Hands-on labs and exercises (bounded to 12 items)"
+        },
+        "projectSummary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "category",
+        "shortDescription",
+        "topics",
+        "outcomes",
+        "practicalActivities",
+        "isFeatured",
+        "displayOrder",
+        "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "A course enquiry, contact message, or callback request submitted by a visitor or learner.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["callback", "contact", "course_enquiry", "corporate_training"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^[+0-9\\s()-]{7,24}$"
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "courseTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "preferredTime": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "resolved"]
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "email",
+        "phone",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner or institutional coordinator profile stored under users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "institution": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "savedCourses": {
+          "type": "array",
+          "description": "Bounded list of saved course slugs (max 20)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "savedCourses",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Publicly readable course catalog; admin-only writes."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Callback requests, contact messages, and course enquiries. Owners and admins can read; validated creation."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile and saved course shortlist; strictly owner or admin readable."
+    }
+  }
+}
